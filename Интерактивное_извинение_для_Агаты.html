@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Агата, прости меня, пожалуйста... ❤️</title>
+    <!-- Open Graph метатеги для красивого предпросмотра ссылки в Telegram и мессенджерах -->
+    <meta property="og:title" content="Агата, прости меня, пожалуйста... ❤️">
+    <meta property="og:description" content="Небольшое интерактивное письмо от всего сердца.">
+    <meta property="og:type" content="website">
+
+    <!-- Подключаем Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключаем современные кириллические шрифты Montserrat и Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <!-- Иконки Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Montserrat', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        roseSoft: '#FFE4E6',
+                        peachSoft: '#FFEDD5',
+                        lavenderSoft: '#F3E8FF',
+                        accentPink: '#FB7185',
+                        accentDeep: '#E11D48',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Плавный романтичный фон */
+        body {
+            background: linear-gradient(135deg, #fff1f2 0%, #ffedd5 50%, #f3e8ff 100%);
+            background-size: 200% 200%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Эффект матового стекла (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 24px 48px -15px rgba(225, 29, 72, 0.14);
+        }
+
+        /* Пошаговые экраны (Stories / Steps) */
+        .step-screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(24px) scale(0.98);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .step-screen.active {
+            display: block;
+        }
+        .step-screen.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+        .step-screen.leaving {
+            opacity: 0;
+            transform: translateY(-20px) scale(0.98);
+        }
+
+        /* Интерактивный конверт (Экран 1) */
+        .envelope-wrapper {
+            perspective: 1000px;
+        }
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s ease;
+            z-index: 30;
+        }
+        .envelope-wrapper.opened .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 10;
+        }
+        .envelope-letter-preview {
+            transform: translateY(0);
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s, opacity 0.5s ease 0.3s;
+            z-index: 20;
+        }
+        .envelope-wrapper.opened .envelope-letter-preview {
+            transform: translateY(-56px);
+        }
+
+        /* Плавное появление строк письма (Экран 2) */
+        .reveal-line {
+            opacity: 0;
+            transform: translateY(14px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal-line.shown {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Анимация склеивания сердечка */
+        .heart-left {
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: translateX(-8px) rotate(-8deg);
+        }
+        .heart-right {
+            transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform: translateX(8px) rotate(8deg);
+        }
+        .heart-healed .heart-left,
+        .heart-healed .heart-right {
+            transform: translateX(0) rotate(0deg);
+        }
+        .heart-stitch {
+            opacity: 0;
+            transition: opacity 0.8s ease 0.6s;
+        }
+        .heart-healed .heart-stitch {
+            opacity: 1;
+        }
+
+        /* Стили для купонов и штампа "Принято ❤️" */
+        .coupon-card {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .coupon-card.activated {
+            background: linear-gradient(135deg, rgba(255, 228, 230, 0.96), rgba(254, 205, 211, 0.96));
+            border-color: #fb7185;
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 15px 30px -10px rgba(244, 63, 94, 0.25);
+        }
+        .coupon-stamp {
+            opacity: 0;
+            transform: scale(1.8) rotate(-18deg);
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+        }
+        .coupon-card.activated .coupon-stamp {
+            opacity: 1;
+            transform: scale(1) rotate(-10deg);
+        }
+
+        /* Убегающая кнопка */
+        #noBtn {
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), font-size 0.3s ease, padding 0.3s ease;
+            z-index: 40;
+        }
+        #yesBtn {
+            transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 30;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-rose-200 selection:text-rose-900">
+
+    <!-- Фоновый canvas для падающих лепестков -->
+    <canvas id="bgCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+    <!-- Canvas для праздничного салюта из сердечек -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Всплывающее уведомление (Toast) -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 -translate-y-4 transition-all duration-300 pointer-events-none">
+        <div class="px-5 py-2.5 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-medium shadow-xl backdrop-blur-md">
+            <span id="toastText">Уведомление</span>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования имени -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl border border-rose-100">
+            <h3 class="font-serif text-xl font-bold text-slate-800 mb-2">Изменить имя</h3>
+            <p class="text-xs text-slate-500 mb-4">По умолчанию письмо написано для Агаты, но при желании ты можешь изменить имя:</p>
+            <input id="nameInput" type="text" placeholder="Агата" 
+                   class="w-full px-4 py-3 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-sm mb-4">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100">Отмена</button>
+                <button onclick="saveGirlName()" class="px-5 py-2 rounded-xl text-xs font-semibold text-white bg-rose-500 hover:bg-rose-600 shadow-sm">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Основной контейнер пошаговой истории -->
+    <main class="relative z-10 max-w-2xl mx-auto px-4 py-6 sm:py-10 min-h-screen flex flex-col justify-center">
+
+        <!-- ВЕРХНИЙ ИНДИКАТОР ПРОГРЕССА (ТОЧКИ + ПОЛОСКА ШАГОВ) -->
+        <header class="mb-5 px-2">
+            <div class="flex items-center justify-between mb-2.5">
+                <span id="stepBadge" class="text-xs font-semibold uppercase tracking-wider text-rose-500 bg-white/80 px-3 py-1 rounded-full shadow-sm border border-rose-100">
+                    Шаг 1 из 5
+                </span>
+                
+                <!-- Индикатор точек -->
+                <div class="flex items-center gap-2" id="stepDots">
+                    <span class="step-dot w-6 h-2 rounded-full bg-rose-500 transition-all duration-300"></span>
+                    <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+                    <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+                    <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+                    <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+                </div>
+            </div>
+            <!-- Прогресс-бар -->
+            <div class="w-full h-1.5 bg-white/70 rounded-full overflow-hidden shadow-inner">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-rose-400 to-pink-500 rounded-full transition-all duration-500 ease-out" style="width: 20%;"></div>
+            </div>
+        </header>
+
+        <!-- =========================================================
+             ЭКРАН 1: ИНТЕРАКТИВНЫЙ КОНВЕРТ
+             ========================================================= -->
+        <section id="step1" class="step-screen active visible glass-card rounded-[2rem] p-6 sm:p-10 text-center relative overflow-hidden">
+            <!-- Кнопка редактирования имени -->
+            <button onclick="openEditModal()" title="Изменить имя в письме" 
+                    class="absolute top-4 right-4 z-40 p-2.5 rounded-full bg-white/80 hover:bg-white text-slate-400 hover:text-rose-500 transition shadow-sm border border-rose-100">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+
+            <span class="inline-block px-3.5 py-1 rounded-full bg-rose-100/80 text-rose-600 text-xs font-semibold tracking-wide uppercase mb-2">
+                Для самой прекрасной <span id="girlNameBadge">Агаты</span>
+            </span>
+
+            <h1 class="font-serif text-2xl sm:text-4xl font-bold text-slate-800 leading-tight mb-2">
+                <span id="girlNameTitle">Агата</span>, тебе пришло важное письмо...
+            </h1>
+            <p id="envelopeHint" class="text-slate-500 text-xs sm:text-sm mb-12">
+                Нажми на конверт, чтобы открыть его 💌
+            </p>
+
+            <!-- Интерактивный конверт -->
+            <div id="envelopeWrapper" onclick="openEnvelope()" 
+                 class="envelope-wrapper cursor-pointer relative w-72 sm:w-80 h-48 mx-auto mt-6 mb-6 select-none group">
+                
+                <!-- Задняя стенка конверта -->
+                <div class="absolute inset-0 bg-rose-200 rounded-2xl shadow-lg border border-rose-300/60"></div>
+
+                <!-- Выезжающая записка внутри конверта -->
+                <div id="envelopeNote" class="envelope-letter-preview absolute left-3 right-3 top-3 bottom-3 bg-white rounded-xl p-4 shadow-md border border-rose-100 flex flex-col justify-between text-left">
+                    <div>
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">От всего сердца</p>
+                        <p class="font-serif text-base sm:text-lg font-bold text-slate-800 mt-0.5">
+                            Моя дорогая <span id="girlNameEnvelope" class="text-rose-500">Агата</span>,
+                        </p>
+                        <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                            Мне так не хватает твоей улыбки... Я написал эти строки от всего сердца, чтобы попросить у тебя прощения. Открой письмо, пожалуйста.
+                        </p>
+                    </div>
+                    <div class="text-right text-xs text-rose-400 font-medium">
+                        Для тебя ❤️
+                    </div>
+                </div>
+
+                <!-- Нижний и боковые клапаны конверта (SVG для идеальной геометрии) -->
+                <svg viewBox="0 0 320 192" class="absolute inset-0 w-full h-full z-20 pointer-events-none drop-shadow-sm">
+                    <polygon points="0,0 165,105 0,192" fill="#FECDD3" />
+                    <polygon points="320,0 155,105 320,192" fill="#FECDD3" />
+                    <polygon points="0,192 160,88 320,192" fill="#FFE4E6" />
+                </svg>
+
+                <!-- Верхний открывающийся клапан -->
+                <div class="envelope-flap absolute top-0 left-0 w-full h-28 pointer-events-none">
+                    <svg viewBox="0 0 320 112" class="w-full h-full drop-shadow">
+                        <polygon points="0,0 320,0 160,108" fill="#FDA4AF" />
+                    </svg>
+                    <!-- Сургучная печать-сердечко -->
+                    <div id="waxSeal" class="absolute left-1/2 -translate-x-1/2 bottom-1 w-11 h-11 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 shadow-md border-2 border-rose-200 flex items-center justify-center text-white text-lg group-hover:scale-110 transition-transform">
+                        ❤️
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка перехода на Экран 2 -->
+            <div id="step1Action" class="opacity-0 pointer-events-none transform translate-y-3 transition-all duration-500 mt-4">
+                <button onclick="goToStep(2)" 
+                        class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-semibold text-white bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 shadow-lg shadow-rose-300/50 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <span>Читать дальше</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ЭКРАН 2: ИСКРЕННЕЕ ПРИЗНАНИЕ
+             ========================================================= -->
+        <section id="step2" class="step-screen glass-card rounded-[2rem] p-6 sm:p-10 relative overflow-hidden">
+            <div class="flex items-center justify-between border-b border-rose-100 pb-4 mb-5">
+                <div>
+                    <p class="text-xs text-rose-400 font-semibold uppercase tracking-wider">Искреннее признание</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800 mt-0.5">
+                        <span id="girlNameDisplay" class="text-rose-500 underline decoration-rose-200 decoration-wavy underline-offset-4">Агата</span>, прости меня...
+                    </h2>
+                </div>
+                <!-- Склеивающееся сердечко -->
+                <div id="heroIllustration" class="w-16 h-16 flex-shrink-0">
+                    <svg viewBox="0 0 200 200" class="w-full h-full drop-shadow-sm">
+                        <circle cx="100" cy="100" r="85" fill="#FFE4E6" opacity="0.7"/>
+                        <g class="heart-left">
+                            <path d="M100 158 C100 158 32 114 32 68 C32 45 50 30 70 30 C84 30 95 38 100 48 L96 72 L104 95 L95 120 L100 158 Z" fill="#FB7185"/>
+                        </g>
+                        <g class="heart-right">
+                            <path d="M100 158 C100 158 168 114 168 68 C168 45 150 30 130 30 C116 30 105 38 100 48 L96 72 L104 95 L95 120 L100 158 Z" fill="#F43F5E"/>
+                        </g>
+                        <g class="heart-stitch">
+                            <rect x="82" y="84" width="36" height="14" rx="7" transform="rotate(-12 100 91)" fill="#FFF1F2" stroke="#FDA4AF" stroke-width="2"/>
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Строки с плавным поочередным появлением -->
+            <div class="space-y-4 text-slate-700 text-sm sm:text-base leading-relaxed bg-white/75 rounded-2xl p-5 sm:p-7 border border-rose-100/80">
+                <p class="reveal-line">
+                    <span id="girlNameLetterBody" class="font-semibold text-rose-600">Агата</span>, я долго прокручивал в голове нашу ситуацию и понял, как сильно был не прав. Мне искренне жаль, что мои слова и поступки задели тебя и испортили настроение. Ты — самый дорогой и родной для меня человек, и видеть грусть в твоих глазах для меня невыносимо.
+                </p>
+                <p class="reveal-line">
+                    Порой эмоции берут верх над разумом, но ни одна ссора не стоит даже секунды твоих переживаний. Ты наполняешь мою жизнь теплом, смыслом и светом, и я хочу научиться слышать тебя ещё внимательнее и беречь каждое мгновение, проведённое рядом с тобой.
+                </p>
+                <p class="reveal-line font-medium text-slate-800 italic font-serif text-base sm:text-lg pt-1 border-l-2 border-rose-300 pl-3.5">
+                    «Мне не нужна победа в споре — мне нужна только твоя счастливая улыбка и мы рядом».
+                </p>
+            </div>
+
+            <!-- Кнопка перехода на Экран 3 -->
+            <div id="step2Action" class="reveal-line mt-7 text-center">
+                <button onclick="goToStep(3)" 
+                        class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 shadow-lg shadow-rose-300/50 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <span>Я дочитала, что дальше?</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ЭКРАН 3: КУПОНЫ-ОБЕЩАНИЯ (3 КАРТОЧКИ)
+             ========================================================= -->
+        <section id="step3" class="step-screen glass-card rounded-[2rem] p-6 sm:p-8">
+            <div class="text-center mb-6">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-500">Мои искренние обещания</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-slate-800 mt-1">
+                    Как я всё исправлю, <span id="girlNameCoupons" class="text-rose-500">Агата</span>
+                </h2>
+                <p class="text-slate-600 text-xs sm:text-sm mt-1.5">
+                    Нажми на все 3 купона, чтобы забрать каждый из них себе:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7" id="couponsGrid">
+                <!-- Купон 1 -->
+                <div onclick="toggleCoupon(this, 'Ужин или вкусный кофе за мой счёт ☕🕯️')" 
+                     class="coupon-card cursor-pointer rounded-2xl p-5 bg-white/80 border-2 border-dashed border-rose-200 flex flex-col justify-between relative select-none group overflow-hidden">
+                    <div class="coupon-stamp absolute top-3 right-3 px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-white/90 text-rose-600 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                        Принято ❤️
+                    </div>
+
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                            🕯️
+                        </div>
+                        <h3 class="font-semibold text-slate-800 text-base mb-1.5">Ужин или вкусный кофе</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Любой ресторан, уютная кофейня или доставка твоих любимых вкусняшек полностью за мой счёт.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-rose-100/80 flex items-center justify-between">
+                        <span class="coupon-status text-xs font-semibold text-rose-500">Нажми, чтобы забрать</span>
+                        <span class="coupon-check w-5 h-5 rounded-full border border-rose-300 flex items-center justify-center text-white text-xs transition-colors">✓</span>
+                    </div>
+                </div>
+
+                <!-- Купон 2 -->
+                <div onclick="toggleCoupon(this, 'Вечер без споров и просмотр твоего любимого фильма 🎬🍿')" 
+                     class="coupon-card cursor-pointer rounded-2xl p-5 bg-white/80 border-2 border-dashed border-rose-200 flex flex-col justify-between relative select-none group overflow-hidden">
+                    <div class="coupon-stamp absolute top-3 right-3 px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-white/90 text-rose-600 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                        Принято ❤️
+                    </div>
+
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                            🎬
+                        </div>
+                        <h3 class="font-semibold text-slate-800 text-base mb-1.5">Вечер без споров и кино</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Уютный вечер в обнимку и просмотр твоего любимого фильма или сериала — выбираешь только ты!
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-rose-100/80 flex items-center justify-between">
+                        <span class="coupon-status text-xs font-semibold text-rose-500">Нажми, чтобы забрать</span>
+                        <span class="coupon-check w-5 h-5 rounded-full border border-rose-300 flex items-center justify-center text-white text-xs transition-colors">✓</span>
+                    </div>
+                </div>
+
+                <!-- Купон 3: Букет красивых цветов и любимая шоколадка -->
+                <div onclick="toggleCoupon(this, 'Букет красивых цветов и любимая шоколадка 💐🍫')" 
+                     class="coupon-card cursor-pointer rounded-2xl p-5 bg-white/80 border-2 border-dashed border-rose-200 flex flex-col justify-between relative select-none group overflow-hidden">
+                    <div class="coupon-stamp absolute top-3 right-3 px-2.5 py-1 rounded-lg border-2 border-rose-500 bg-white/90 text-rose-600 text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                        Принято ❤️
+                    </div>
+
+                    <div>
+                        <div class="w-11 h-11 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center text-xl mb-3 group-hover:scale-110 transition-transform">
+                            💐
+                        </div>
+                        <h3 class="font-semibold text-slate-800 text-base mb-1.5">Букет и шоколадка</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Букет красивых цветов для твоей улыбки и твоя самая любимая шоколадка.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-rose-100/80 flex items-center justify-between">
+                        <span class="coupon-status text-xs font-semibold text-rose-500">Нажми, чтобы забрать</span>
+                        <span class="coupon-check w-5 h-5 rounded-full border border-rose-300 flex items-center justify-center text-white text-xs transition-colors">✓</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка перехода на Экран 4 -->
+            <div class="text-center">
+                <button id="toStep4Btn" onclick="handleStep3Next()" disabled
+                        class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-semibold text-white bg-gradient-to-r from-rose-400 via-pink-500 to-rose-500 shadow-lg shadow-rose-300/50 transition-all disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none enabled:hover:shadow-xl enabled:hover:-translate-y-0.5">
+                    <span id="toStep4Text">Забери все 3 купона выше (0/3) ☝️</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ЭКРАН 4: ГЛАВНЫЙ ВОПРОС («АГАТА, ТЫ МЕНЯ ПРОСТИШЬ?»)
+             ========================================================= -->
+        <section id="step4" class="step-screen glass-card rounded-[2rem] p-7 sm:p-12 text-center relative min-h-[300px] flex flex-col items-center justify-center">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center text-3xl animate-bounce">
+                🥺
+            </div>
+
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-slate-800 mb-2">
+                <span id="girlNameQuestion" class="text-rose-500">Агата</span>, ты меня простишь?
+            </h2>
+            <p id="subQuestionText" class="text-slate-600 text-sm sm:text-base mb-8 max-w-md mx-auto">
+                Обещаю исправиться, исполнить все твои купоны и сделать тебя самой счастливой!
+            </p>
+
+            <!-- Контейнер для кнопок -->
+            <div class="flex flex-wrap items-center justify-center gap-4 w-full relative min-h-[84px]">
+                <button id="yesBtn" onclick="handleForgive()" 
+                        class="px-8 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-rose-500 to-pink-500 shadow-lg shadow-rose-300/60 hover:shadow-rose-400/80 active:scale-95">
+                    Да, прощаю ❤️
+                </button>
+
+                <button id="noBtn" 
+                        class="px-5 py-3 rounded-2xl font-medium text-sm text-slate-600 bg-white/95 border border-slate-200 shadow-sm hover:bg-slate-50">
+                    Нет, я ещё дуюсь 😤
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             ЭКРАН 5: ФИНАЛЬНЫЙ ЭКРАН БЛАГОДАРНОСТИ
+             ========================================================= -->
+        <section id="step5" class="step-screen glass-card rounded-[2rem] p-7 sm:p-10 text-center border-2 border-rose-300 shadow-2xl">
+            <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center text-4xl animate-bounce">
+                🥰
+            </div>
+            
+            <h2 class="font-serif text-2xl sm:text-4xl font-bold text-rose-600 mb-3">
+                Ура! Я самый счастливый человек на свете!
+            </h2>
+            
+            <p class="text-slate-700 text-sm sm:text-base max-w-md mx-auto leading-relaxed mb-6">
+                Спасибо тебе, <span id="girlNameFinal" class="font-semibold text-rose-600">Агата</span>! Обещаю больше тебя не расстраивать и беречь нашу любовь. Бегу обнимать тебя! ❤️
+            </p>
+
+            <!-- Блок с выбранными купонами -->
+            <div id="selectedCouponsSummary" class="bg-white/85 rounded-2xl p-5 mb-6 text-left border border-rose-100 max-w-md mx-auto shadow-sm">
+                <p class="text-xs font-semibold uppercase tracking-wider text-rose-400 mb-2.5">Купоны для Агаты:</p>
+                <ul id="couponsList" class="text-sm text-slate-700 space-y-2 font-medium"></ul>
+            </div>
+
+            <!-- Кнопки действий в финале -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 mb-4">
+                <button onclick="copyFinalMessage()" 
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-rose-500 to-pink-500 shadow-md hover:shadow-lg transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Скопировать ответ и купоны</span>
+                </button>
+                
+                <a href="https://t.me/artmajestto" 
+                   target="_blank" rel="noopener noreferrer"
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl font-semibold text-sm text-sky-600 bg-sky-50 hover:bg-sky-100 border border-sky-200 transition">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Написать в Telegram (@artmajestto)</span>
+                </a>
+            </div>
+
+            <!-- Кнопка пересмотреть открытку заново -->
+            <button onclick="restartStory()" 
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-500 transition mt-2">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                <span>Пересмотреть открытку заново</span>
+            </button>
+        </section>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // --- 1. ПЕРСОНАЛИЗАЦИЯ ИМЕНИ (по умолчанию "Агата") ---
+        const urlParams = new URLSearchParams(window.location.search);
+        const nameFromUrl = urlParams.get('name');
+        const savedName = localStorage.getItem('apology_girl_name');
+        
+        let currentGirlName = nameFromUrl || savedName || 'Агата';
+
+        function applyGirlName() {
+            const isAgata = currentGirlName.trim().toLowerCase() === 'агата';
+            document.getElementById('girlNameBadge').textContent = isAgata ? 'Агаты' : currentGirlName;
+            document.getElementById('girlNameTitle').textContent = currentGirlName;
+            document.getElementById('girlNameEnvelope').textContent = currentGirlName;
+            document.getElementById('girlNameDisplay').textContent = currentGirlName;
+            document.getElementById('girlNameLetterBody').textContent = currentGirlName;
+            document.getElementById('girlNameCoupons').textContent = currentGirlName;
+            document.getElementById('girlNameQuestion').textContent = currentGirlName;
+            document.getElementById('girlNameFinal').textContent = currentGirlName;
+            document.title = `${currentGirlName}, прости меня, пожалуйста... ❤️`;
+        }
+        applyGirlName();
+
+        function openEditModal() {
+            const modal = document.getElementById('editModal');
+            const input = document.getElementById('nameInput');
+            input.value = currentGirlName === 'Агата' ? '' : currentGirlName;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            input.focus();
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveGirlName() {
+            const input = document.getElementById('nameInput').value.trim();
+            currentGirlName = input || 'Агата';
+            applyGirlName();
+            localStorage.setItem('apology_girl_name', currentGirlName);
+            
+            const newUrl = new URL(window.location);
+            if (input && input.toLowerCase() !== 'агата') {
+                newUrl.searchParams.set('name', input);
+            } else {
+                newUrl.searchParams.delete('name');
+            }
+            window.history.replaceState({}, '', newUrl);
+
+            closeEditModal();
+            showToast('Имя обновлено! ✨');
+        }
+
+        // --- 2. НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ ---
+        let currentStep = 1;
+        const totalSteps = 5;
+
+        function updateProgressUI(step) {
+            document.getElementById('stepBadge').textContent = `Шаг ${step} из ${totalSteps}`;
+            document.getElementById('progressBar').style.width = `${(step / totalSteps) * 100}%`;
+
+            const dots = document.querySelectorAll('.step-dot');
+            dots.forEach((dot, index) => {
+                if (index + 1 === step) {
+                    dot.className = 'step-dot w-6 h-2 rounded-full bg-rose-500 transition-all duration-300';
+                } else if (index + 1 < step) {
+                    dot.className = 'step-dot w-2 h-2 rounded-full bg-rose-400 transition-all duration-300';
+                } else {
+                    dot.className = 'step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300';
+                }
+            });
+        }
+
+        function goToStep(nextStep) {
+            if (nextStep === currentStep) return;
+
+            const currentEl = document.getElementById(`step${currentStep}`);
+            const nextEl = document.getElementById(`step${nextStep}`);
+
+            currentEl.classList.remove('visible');
+            currentEl.classList.add('leaving');
+
+            setTimeout(() => {
+                currentEl.classList.remove('active', 'leaving');
+                
+                nextEl.classList.add('active');
+                void nextEl.offsetWidth;
+                nextEl.classList.add('visible');
+
+                currentStep = nextStep;
+                updateProgressUI(currentStep);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                if (nextStep === 2) {
+                    animateStep2Lines();
+                }
+            }, 380);
+        }
+
+        // --- ЭКРАН 1: ОТКРЫТИЕ КОНВЕРТА ---
+        let isEnvelopeOpened = false;
+        function openEnvelope() {
+            if (isEnvelopeOpened) return;
+            isEnvelopeOpened = true;
+
+            const wrapper = document.getElementById('envelopeWrapper');
+            const hint = document.getElementById('envelopeHint');
+            const seal = document.getElementById('waxSeal');
+            const actionBtn = document.getElementById('step1Action');
+
+            wrapper.classList.add('opened');
+            seal.style.opacity = '0';
+            hint.textContent = 'Записка открыта ✨';
+
+            setTimeout(() => {
+                actionBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+                actionBtn.classList.add('opacity-100', 'translate-y-0');
+            }, 650);
+        }
+
+        // --- ЭКРАН 2: ПОСЛЕДОВАТЕЛЬНОЕ ПОЯВЛЕНИЕ СТРОК ПИСЬМА ---
+        function animateStep2Lines() {
+            const lines = document.querySelectorAll('#step2 .reveal-line');
+            const illustration = document.getElementById('heroIllustration');
+
+            lines.forEach((line, idx) => {
+                line.classList.remove('shown');
+                setTimeout(() => {
+                    line.classList.add('shown');
+                }, 250 + idx * 450);
+            });
+
+            setTimeout(() => {
+                illustration.classList.add('heart-healed');
+            }, 1100);
+        }
+
+        // --- ЭКРАН 3: ИНТЕРАКТИВНЫЕ КУПОНЫ-ОБЕЩАНИЯ ---
+        const activeCoupons = new Set();
+
+        function toggleCoupon(element, title) {
+            const statusText = element.querySelector('.coupon-status');
+            const checkCircle = element.querySelector('.coupon-check');
+
+            if (activeCoupons.has(title)) {
+                activeCoupons.delete(title);
+                element.classList.remove('activated');
+                statusText.textContent = 'Нажми, чтобы забрать';
+                checkCircle.classList.remove('bg-rose-500', 'border-rose-500');
+            } else {
+                activeCoupons.add(title);
+                element.classList.add('activated');
+                statusText.textContent = 'Купон в твоей копилке ✨';
+                checkCircle.classList.add('bg-rose-500', 'border-rose-500');
+                showToast('Купон принят! ❤️');
+            }
+
+            updateStep3Button();
+        }
+
+        function updateStep3Button() {
+            const btn = document.getElementById('toStep4Btn');
+            const btnText = document.getElementById('toStep4Text');
+
+            if (activeCoupons.size === 3) {
+                btn.disabled = false;
+                btnText.textContent = 'Все купоны собраны! Перейти к главному вопросу →';
+            } else {
+                btn.disabled = true;
+                btnText.textContent = `Забери все 3 купона выше (${activeCoupons.size}/3) ☝️`;
+            }
+        }
+
+        function handleStep3Next() {
+            if (activeCoupons.size < 3) {
+                showToast('Забери все 3 купона, они все для тебя! 🎁');
+                return;
+            }
+            goToStep(4);
+        }
+
+        // --- ЭКРАН 4: УБЕГАЮЩАЯ КНОПКА "НЕТ" ---
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const subQuestionText = document.getElementById('subQuestionText');
+
+        const noPhrases = [
+            "Агата, ты уверена? 🥺",
+            "Ну пожалуйста! 🙏",
+            "А с букетом и шоколадкой? 💐🍫",
+            "Я правда всё осознал! 💔",
+            "Не нажимай сюда, нажми на розовую 👉",
+            "Кнопка сломалась :) 🙈",
+            "Всё, я убегаю! 🏃‍♂️💨"
+        ];
+
+        let escapeCount = 0;
+        let yesScale = 1;
+        let noScale = 1;
+
+        function moveNoButton(e) {
+            if (e) e.preventDefault();
+
+            const phraseIndex = Math.min(escapeCount, noPhrases.length - 1);
+            noBtn.textContent = noPhrases[phraseIndex];
+            escapeCount++;
+
+            yesScale = Math.min(yesScale + 0.12, 1.65);
+            yesBtn.style.transform = `scale(${yesScale})`;
+
+            noScale = Math.max(noScale - 0.06, 0.65);
+
+            const btnRect = noBtn.getBoundingClientRect();
+            const padding = 20;
+            const maxX = window.innerWidth - btnRect.width - padding;
+            const maxY = window.innerHeight - btnRect.height - padding;
+
+            const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+            noBtn.style.transform = `scale(${noScale})`;
+
+            if (escapeCount === 3) {
+                subQuestionText.textContent = "Видишь, даже кнопка знает, что нам нужно помириться 😉";
+            }
+        }
+
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+        noBtn.addEventListener('click', moveNoButton);
+
+        // --- ЭКРАН 5: ПРАЗДНИЧНЫЙ ФИНАЛ И САЛЮТ ---
+        function handleForgive() {
+            noBtn.style.display = 'none';
+
+            const couponsList = document.getElementById('couponsList');
+            couponsList.innerHTML = '';
+
+            activeCoupons.forEach(coupon => {
+                const li = document.createElement('li');
+                li.className = 'flex items-center gap-2';
+                li.innerHTML = `<span class="text-rose-500">❤️</span> <span>${coupon}</span>`;
+                couponsList.appendChild(li);
+            });
+
+            goToStep(5);
+            launchHeartFireworks();
+        }
+
+        function restartStory() {
+            isEnvelopeOpened = false;
+            document.getElementById('envelopeWrapper').classList.remove('opened');
+            document.getElementById('waxSeal').style.opacity = '1';
+            document.getElementById('envelopeHint').textContent = 'Нажми на конверт, чтобы открыть его 💌';
+            const actionBtn = document.getElementById('step1Action');
+            actionBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+            actionBtn.classList.remove('opacity-100', 'translate-y-0');
+
+            document.getElementById('heroIllustration').classList.remove('heart-healed');
+
+            activeCoupons.clear();
+            document.querySelectorAll('.coupon-card').forEach(card => {
+                card.classList.remove('activated');
+                card.querySelector('.coupon-status').textContent = 'Нажми, чтобы забрать';
+                card.querySelector('.coupon-check').classList.remove('bg-rose-500', 'border-rose-500');
+            });
+            updateStep3Button();
+
+            escapeCount = 0;
+            yesScale = 1;
+            noScale = 1;
+            yesBtn.style.transform = 'scale(1)';
+            noBtn.style.display = 'inline-block';
+            noBtn.style.position = 'static';
+            noBtn.style.transform = 'scale(1)';
+            noBtn.textContent = 'Нет, я ещё дуюсь 😤';
+            subQuestionText.textContent = 'Обещаю исправиться, исполнить все твои купоны и сделать тебя самой счастливой!';
+
+            goToStep(1);
+        }
+
+        function copyFinalMessage() {
+            const couponsArray = Array.from(activeCoupons).map(c => `• ${c}`).join('\n');
+            const textToCopy = `Я тебя прощаю! ❤️\n\nПолученные купоны:\n${couponsArray}\n\nЖду обнимашек! 🥰`;
+
+            const textArea = document.createElement('textarea');
+            textArea.value = textToCopy;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Текст и купоны скопированы! Отправь их ему 💌');
+            } catch (err) {
+                showToast('Не удалось скопировать текст 😔');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastText = document.getElementById('toastText');
+            toastText.textContent = message;
+            
+            toast.classList.remove('opacity-0', '-translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-4');
+            }, 3000);
+        }
+
+        // --- АНИМАЦИЯ НА CANVAS ---
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+        const confettiCanvas = document.getElementById('confettiCanvas');
+        const confCtx = confettiCanvas.getContext('2d');
+
+        function resizeCanvases() {
+            bgCanvas.width = window.innerWidth;
+            bgCanvas.height = window.innerHeight;
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvases);
+        resizeCanvases();
+
+        const petals = [];
+        const petalColors = ['rgba(251, 113, 133, 0.25)', 'rgba(244, 114, 182, 0.22)', 'rgba(253, 186, 116, 0.25)', 'rgba(216, 180, 254, 0.25)'];
+
+        for (let i = 0; i < 28; i++) {
+            petals.push({
+                x: Math.random() * bgCanvas.width,
+                y: Math.random() * bgCanvas.height,
+                size: Math.random() * 10 + 6,
+                speedY: Math.random() * 0.8 + 0.4,
+                speedX: Math.random() * 0.6 - 0.3,
+                angle: Math.random() * Math.PI * 2,
+                spin: (Math.random() - 0.5) * 0.02,
+                color: petalColors[Math.floor(Math.random() * petalColors.length)],
+                isHeart: Math.random() > 0.5
+            });
+        }
+
+        function drawHeartShape(ctx, x, y, size, color, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            const topCurveHeight = size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+            ctx.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.4, 0, size);
+            ctx.bezierCurveTo(0, (size + topCurveHeight) / 1.4, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+            ctx.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function animateBackground() {
+            bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            petals.forEach(p => {
+                p.y += p.speedY;
+                p.x += p.speedX + Math.sin(p.angle) * 0.3;
+                p.angle += p.spin;
+
+                if (p.y > bgCanvas.height + 20) {
+                    p.y = -20;
+                    p.x = Math.random() * bgCanvas.width;
+                }
+
+                if (p.isHeart) {
+                    drawHeartShape(bgCtx, p.x, p.y, p.size, p.color, p.angle);
+                } else {
+                    bgCtx.save();
+                    bgCtx.translate(p.x, p.y);
+                    bgCtx.rotate(p.angle);
+                    bgCtx.fillStyle = p.color;
+                    bgCtx.beginPath();
+                    bgCtx.ellipse(0, 0, p.size * 0.6, p.size * 0.35, 0, 0, Math.PI * 2);
+                    bgCtx.fill();
+                    bgCtx.restore();
+                }
+            });
+
+            requestAnimationFrame(animateBackground);
+        }
+
+        let fireworks = [];
+        const fireworkColors = ['#F43F5E', '#FB7185', '#EC4899', '#F59E0B', '#A855F7', '#FF6B6B'];
+
+        function launchHeartFireworks() {
+            for (let burst = 0; burst < 4; burst++) {
+                setTimeout(() => {
+                    const centerX = confettiCanvas.width * (0.25 + Math.random() * 0.5);
+                    const centerY = confettiCanvas.height * (0.25 + Math.random() * 0.35);
+
+                    for (let i = 0; i < 45; i++) {
+                        const angle = (Math.PI * 2 * i) / 45 + (Math.random() - 0.5) * 0.2;
+                        const velocity = Math.random() * 6 + 3;
+                        fireworks.push({
+                            x: centerX,
+                            y: centerY,
+                            vx: Math.cos(angle) * velocity,
+                            vy: Math.sin(angle) * velocity - 2,
+                            size: Math.random() * 12 + 8,
+                            color: fireworkColors[Math.floor(Math.random() * fireworkColors.length)],
+                            alpha: 1,
+                            rotation: Math.random() * Math.PI * 2,
+                            rotationSpeed: (Math.random() - 0.5) * 0.1
+                        });
+                    }
+                }, burst * 450);
+            }
+        }
+
+        function animateFireworks() {
+            confCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+            for (let i = fireworks.length - 1; i >= 0; i--) {
+                const f = fireworks[i];
+                f.x += f.vx;
+                f.y += f.vy;
+                f.vy += 0.12;
+                f.vx *= 0.98;
+                f.alpha -= 0.012;
+                f.rotation += f.rotationSpeed;
+
+                if (f.alpha <= 0) {
+                    fireworks.splice(i, 1);
+                    continue;
+                }
+
+                confCtx.save();
+                confCtx.globalAlpha = f.alpha;
+                drawHeartShape(confCtx, f.x, f.y, f.size, f.color, f.rotation);
+                confCtx.restore();
+            }
+
+            requestAnimationFrame(animateFireworks);
+        }
+
+        window.onload = function() {
+            animateBackground();
+            animateFireworks();
+        };
+    </script>
+</body>
+</html>
